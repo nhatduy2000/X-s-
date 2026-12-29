@@ -1,0 +1,73 @@
+name: Cập nhật kết quả và đăng trang
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Giờ UTC (Việt Nam = UTC + 7). GitHub hay chạy trễ nhiều giờ nên đặt nhiều lượt.
+    - cron: '43 9 * * *'     # 16:43
+    - cron: '13 10 * * *'    # 17:13
+    - cron: '53 10 * * *'    # 17:53
+    - cron: '43 11 * * *'    # 18:43
+    - cron: '23 12 * * *'    # 19:23
+    - cron: '47 13 * * *'    # 20:47
+    - cron: '37 15 * * *'    # 22:37
+    - cron: '7 2 * * *'      # 09:07, kiểm tra xem hôm qua có thiếu kỳ nào không
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Lấy kết quả mới
+        continue-on-error: true   # nguồn hỏng thì vẫn đăng trang với dữ liệu đang có
+        run: |
+          python3 scripts/update.py
+          node scripts/scan.js
+      - name: Lưu dữ liệu vào kho mã
+        id: save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Cập nhật kết quả"
+            git pull --rebase origin main
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Gom file trang web
+        if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: |
+          mkdir _site
+          cp -r index.html engine.js manifest.webmanifest icons data _site/
+      - uses: actions/configure-pages@v6
+        if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
+        with:
+          path: _site
+      - id: deploy
+        if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
+        uses: actions/deploy-pages@v5
+      - name: Báo lỗi nếu thiếu kỳ từ hôm qua (GitHub sẽ gửi email)
+        if: github.event.schedule == '7 2 * * *'
+        run: python3 scripts/update.py --check
