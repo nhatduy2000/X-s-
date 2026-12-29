@@ -328,11 +328,48 @@
       </style>
       <h1>Thử dự đoán vé số</h1>
       <div id="games" role="group" aria-label="Loại vé"></div>
+      <style>
+        #pick {
+          padding: 16px 20px;
+          margin-bottom: 12px;
+        }
+        #pick strong {
+          display: block;
+          margin-bottom: 10px;
+        }
+        #today {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+          gap: 8px;
+          margin-bottom: 8px;
+        }
+        #today button {
+          padding-inline: 6px;
+        }
+        #today button[aria-pressed='true'] {
+          background: var(--act);
+          color: #fff;
+        }
+        #pick p {
+          margin: 10px 0 0;
+        }
+        html:not([data-game='xsmn']) #pick,
+        html[data-page='nhat-ky'] #pick,
+        html[data-wait] #tick,
+        html[data-wait] #v-ket-qua {
+          display: none;
+        }
+      </style>
+      <section id="pick" class="sheet">
+        <strong id="ptitle">Chọn đài</strong>
+        <div id="today"></div>
+        <select id="station" aria-label="Đài khác"></select>
+        <p class="s" id="phint">Chọn đài trên tờ vé của bạn, rồi nhập số.</p>
+      </section>
       <section id="v-ve">
         <div class="tick" id="tick">
           <div>
-            <label id="stl"><select id="station" aria-label="Chọn đài"></select></label
-            ><strong id="when">Đang tải…</strong>
+            <strong id="when">Đang tải…</strong>
             <p class="s" id="span" style="margin: -4px 0 8px"></p>
             <input id="tx" aria-label="Số vé của bạn" autocomplete="off" />
             <div class="row">
@@ -378,6 +415,10 @@
           Trang để thử nghiệm và giải trí, không bảo đảm trúng thưởng. Vé số miền Nam trung bình chỉ trả lại khoảng một
           nửa tiền mua.
         </p>
+        <details>
+          <summary>Nguồn dữ liệu</summary>
+          <p class="s" id="src"></p>
+        </details>
       </section>
       <style>
         .nav {
@@ -461,14 +502,6 @@
           background: var(--act);
           color: #fff;
         }
-        .lo {
-          display: grid;
-          grid-template-columns: 1.5em minmax(0, 1fr) 1.5em minmax(0, 1fr);
-          gap: 6px 8px;
-        }
-        .lo b {
-          color: var(--act);
-        }
         #do {
           font-weight: 600;
           background: var(--pale);
@@ -486,12 +519,6 @@
           margin-top: 8px;
           background: var(--paper);
         }
-        #res {
-          width: 100%;
-          min-height: 96px;
-          display: block;
-          margin: 8px 0;
-        }
       </style>
       <section id="v-ket-qua" class="sheet" hidden>
         <h2 id="kqh">Kết quả</h2>
@@ -506,128 +533,6 @@
         <p id="stale" role="status" hidden></p>
         <div id="kq"></div>
         <p id="do"></p>
-        <button id="undo" hidden>Xóa kết quả nhập tay này</button>
-        <details id="lod">
-          <summary>Bảng loto đầu đuôi</summary>
-          <div class="lo" id="lo"></div>
-        </details>
-        <details>
-          <summary>Nhập kết quả còn thiếu</summary>
-          <p class="s" id="addx"></p>
-          <label>Ngày quay <input type="date" id="rd" /></label
-          ><textarea id="res" aria-label="Dãy số kết quả"></textarea><button id="add">Lưu kết quả</button>
-          <p id="rmsg" role="status" style="margin: 8px 0 0"></p>
-        </details>
-      </section>
-      <style>
-        .bar {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) auto;
-          gap: 4px 12px;
-          padding: 10px 0;
-          font-size: 15px;
-        }
-        .tr {
-          grid-column: 1/-1;
-          position: relative;
-          height: 14px;
-          border-radius: 7px;
-          background: var(--pale);
-        }
-        .tr i {
-          position: absolute;
-          top: 0;
-          bottom: 0;
-          background: var(--mid);
-          border-radius: 7px;
-        }
-        .tr u {
-          position: absolute;
-          top: -2px;
-          bottom: -2px;
-          width: 2px;
-          background: var(--soft);
-        }
-        .tr b {
-          position: absolute;
-          top: 0;
-          width: 14px;
-          height: 14px;
-          margin-left: -7px;
-          border-radius: 50%;
-          background: var(--act);
-        }
-        .dg {
-          display: grid;
-          grid-template-columns: 4.6em repeat(10, minmax(0, 1fr));
-          gap: 3px;
-          align-items: center;
-          font-size: 14px;
-          margin-bottom: 12px;
-        }
-        .dg b,
-        .dg span {
-          text-align: center;
-        }
-        .dg span {
-          padding: 8px 0;
-          border-radius: 6px;
-          background: color-mix(in srgb, var(--c) var(--a), var(--pale));
-        }
-        .dg em {
-          font-style: normal;
-          color: var(--soft);
-        }
-        .sc {
-          display: grid;
-          grid-template-columns: 6.5em minmax(0, 1fr) 2.6em;
-          gap: 10px;
-          align-items: center;
-          font-size: 15px;
-        }
-        .sc i {
-          display: block;
-          height: 12px;
-          border-radius: 6px;
-          background: var(--act);
-          min-width: 4px;
-        }
-        .sc button {
-          padding: 0;
-          min-height: 36px;
-          text-align: left;
-          background: none;
-        }
-        .sc button:hover {
-          background: none;
-          text-decoration: underline;
-          text-underline-offset: 3px;
-        }
-        .sc span {
-          text-align: right;
-        }
-      </style>
-      <section id="v-thong-ke" class="sheet" hidden>
-        <h2>Cách nào hơn may rủi?</h2>
-        <p id="btx"></p>
-        <div id="bt"></div>
-        <p class="s">Dải đậm là khoảng bình thường của may rủi. Chấm nằm ngoài dải mới đáng chú ý.</p>
-        <div id="dig">
-          <h2>Chữ số hay ra ở đâu? (%)</h2>
-          <p id="dtx"></p>
-          <div class="dg" id="dg"></div>
-          <h2>Đài nào ra lệch?</h2>
-          <p id="sctx"></p>
-          <div id="sc"></div>
-          <details>
-            <summary>Xem đủ 21 đài</summary>
-            <div id="sc2"></div>
-          </details>
-        </div>
-        <details>
-          <summary>Nguồn dữ liệu</summary>
-          <p class="s" id="src"></p>
-        </details>
       </section>
       <style>
         .f {
@@ -687,9 +592,6 @@
       ><a href="#ket-qua"
         ><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6" /></svg
         >Kết quả</a
-      ><a href="#thong-ke"
-        ><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11" /></svg
-        >Thống kê</a
       ><a href="#nhat-ky"
         ><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM9 4v16M12.500 9H16" /></svg
@@ -738,7 +640,6 @@
           follow: ['Theo kỳ trước', 'Ưu tiên các số thường ra ngay sau những số của kỳ gần nhất.'],
           random: ['Ngẫu nhiên', 'Không dùng lịch sử, chỉ để đối chứng. Cách dự đoán có ích phải hơn được cách này.'],
         };
-        const POS = ['Đơn vị', 'Chục', 'Trăm', 'Nghìn', 'Chục nghìn'];
         const PZ = [
           ['G.8', 0, 1],
           ['G.7', 1, 2],
@@ -752,15 +653,14 @@
         ];
         const S = { game: 'xsmn', station: '', method: 'digits', win: '2y', trust: 'm', ticket: '' };
         const files = {},
-          saved = {},
           logs = {};
         let view = null,
           db = null,
-          scan = null,
           F = null,
           B = null,
           rows = [],
           target = '',
+          skewed = false,
           loadNo = 0,
           logNo = 0,
           busy = false;
@@ -802,13 +702,7 @@
             if (!r.ok) throw Error('missing');
             files[k] = await r.json();
           }
-          const have = new Set(files[k].map((r) => r[0]));
-          return [
-            ...files[k],
-            ...Object.values(saved)
-              .filter((x) => x.k === k && !have.has(x.d))
-              .map((x) => x.row),
-          ].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+          return files[k].slice();
         }
         // Khi thiếu kỳ mới, hỏi thẳng các kho dữ liệu công khai thay vì chờ lịch của GitHub.
         const RAW = 'https://raw.githubusercontent.com/',
@@ -947,16 +841,37 @@
           $('stale').textContent =
             `Chưa có kết quả ${nice(d)}. ` +
             (clash[k]
-              ? 'Các nguồn đang cho số khác nhau nên trang chưa dùng. Bạn có thể đối chiếu rồi nhập ở mục Nhập kết quả còn thiếu bên dưới. '
-              : 'Các nguồn chưa đăng, hoặc kỳ này nghỉ quay. Bạn có thể nhập ở mục Nhập kết quả còn thiếu bên dưới. ');
+              ? 'Các nguồn đang cho số khác nhau nên trang chưa dùng. Hãy thử lại sau. '
+              : 'Các nguồn chưa đăng, hoặc kỳ này nghỉ quay. ');
           const b = document.createElement('button');
           b.id = 'again';
           b.textContent = 'Kiểm tra lại';
           $('stale').append(b);
         }
+        function drawHead() {
+          const root = document.documentElement.dataset;
+          root.game = S.game;
+          if (key()) delete root.wait;
+          else root.wait = '1';
+          $('games').innerHTML = Object.keys(GN)
+            .map((k) => `<button data-g="${k}" aria-pressed="${k === S.game}">${GN[k]}</button>`)
+            .join('');
+          for (const b of $('today').children) b.setAttribute('aria-pressed', b.dataset.s === S.station);
+          $('station').value = [...$('station').options].some((o) => o.value === S.station) ? S.station : '';
+          $('phint').hidden = !!S.station;
+        }
+        function setStation(k) {
+          if (!k || k === S.station) return;
+          S.station = k;
+          S.ticket = '';
+          $('msg').textContent = '';
+          refresh();
+        }
         async function refresh() {
           const k = key(),
             no = ++loadNo;
+          drawHead();
+          if (!k) return drawLog();
           $('when').textContent = 'Đang tải ' + nameOf(k) + '…';
           $('lock').disabled = true;
           let r;
@@ -972,6 +887,7 @@
           target = next(k);
           F = E.forecast(S.game, rows, S.win, target + k, target);
           B = E.backtest(S.game, rows, S.win);
+          skewed = S.game === 'xsmn' && E.rareTest(rows, '2y', E.yearsAgo(iso(vn()), '2y')).z < -4;
           draw();
           drawStale(k);
           if ((await live(k)) && no === loadNo) refresh();
@@ -997,12 +913,6 @@
             xs = g === 'xsmn',
             ms = E.methodsOf(g);
           if (!ms.includes(S.method)) S.method = 'hot';
-          $('games').innerHTML = Object.keys(GN)
-            .map((k) => `<button data-g="${k}" aria-pressed="${k === g}">${GN[k]}</button>`)
-            .join('');
-          document.documentElement.dataset.game = g;
-          $('stl').hidden = !xs;
-          $('station').value = S.station;
           $(xs ? 'slotB' : 'slotA').append($('bw'));
           $('win').value = S.win;
           $('trust').value = S.trust;
@@ -1037,8 +947,6 @@
           $('tx').inputMode = xs ? 'numeric' : 'text';
           if ($('tx').value !== S.ticket) $('tx').value = S.ticket;
           readout();
-          drawTest();
-          drawDigits();
           drawLog();
         }
         function readout() {
@@ -1052,7 +960,11 @@
                 ? ' Số này theo mức tin bạn chọn, không phải hiệu quả đo được.'
                 : S.method !== 'digits' && !tilt(S.method)
                   ? ' Cách đang chọn chưa hơn may rủi nên không đổi tỉ lệ.'
-                  : '')
+                  : S.method !== 'digits'
+                    ? ''
+                    : skewed
+                      ? ' Đài này có vài chữ số ít ra rõ rệt trong 2 năm qua, chưa rõ nguyên nhân.'
+                      : ' Phần chênh này vẫn trong mức may rủi.')
             : S.game === 'xsmn'
               ? 'Nhập 6 chữ số trên tờ vé.'
               : 'Chạm hoặc gõ 6 số khác nhau.';
@@ -1060,7 +972,6 @@
           drawKQ();
         }
         function drawKQ() {
-          $('lod').hidden = S.game !== 'xsmn';
           const xs = S.game === 'xsmn',
             row = rows[view],
             ok = ticketOK(),
@@ -1072,9 +983,7 @@
           $('nxt').disabled = view >= rows.length - 1;
           if (xs) {
             const v = E.split(row[1]),
-              won = v.map((x, i) => ok && x.length === E.LENS[i] && S.ticket.endsWith(x)),
-              heads = Array.from({ length: 10 }, () => []);
-            v.forEach((x) => heads[+x.at(-2)].push(x.at(-1)));
+              won = v.map((x, i) => ok && x.length === E.LENS[i] && S.ticket.endsWith(x));
             $('kq').innerHTML =
               '<table class="kq">' +
               PZ.map(
@@ -1085,10 +994,6 @@
                     .join('')}</td></tr>`,
               ).join('') +
               '</table>';
-            $('lo').innerHTML = [0, 1, 2, 3, 4]
-              .flatMap((i) => [i, i + 5])
-              .map((h) => `<b>${h}</b><span>${esc(heads[h].sort().join(', ')) || '–'}</span>`)
-              .join('');
           } else
             $('kq').innerHTML =
               '<div class="balls">' +
@@ -1098,77 +1003,12 @@
                 .join('') +
               '</div>' +
               (S.game === 'power' ? '<p class="s" style="text-align:center">Số cuối là số đặc biệt.</p>' : '');
-          $('undo').hidden = saved[key() + '_' + row[0]]?.row !== row;
           const w = ok ? E.scoreTicket(S.game, xs ? S.ticket : nums(), row) : [];
           $('do').textContent = !ok
             ? 'Nhập đủ số vé để dò với kỳ này.'
             : w.length
               ? `Dò vé: trúng ${[...new Set(w)].join(', ')}.`
               : 'Dò vé: không trúng kỳ này.';
-        }
-        function drawTest() {
-          const e = B.expected,
-            R = Math.max(3.4, ...Object.values(B.res).map((o) => Math.abs(o.z) + 0.5)),
-            x = (v) => 50 + (50 * v) / R;
-          $('btx').textContent =
-            `Thử trên ${B.n.toLocaleString('vi-VN')} kỳ ${nameOf(key())} đã qua, mỗi kỳ chỉ dùng ${{ '2y': '2 năm', '1y': '1 năm', 30: '30 kỳ' }[S.win]} ngay trước đó. May rủi trúng trung bình ${dec(e)} lần mỗi kỳ.`;
-          $('bt').innerHTML = E.methodsOf(S.game)
-            .map((m) => {
-              const o = B.res[m],
-                a = Math.abs(o.z),
-                v =
-                  a < 2
-                    ? 'như may rủi'
-                    : a < 3
-                      ? o.z > 0
-                        ? 'nhỉnh hơn'
-                        : 'kém hơn chút'
-                      : o.z > 0
-                        ? 'tốt bất thường'
-                        : 'kém bất thường';
-              return `<div class="bar"><strong>${MN[m][0]}</strong><span>${dec(o.mean)}, ${v}</span><div class="tr"><i style="left:${x(-1.96)}%;right:${100 - x(1.96)}%"></i><u style="left:50%"></u><b style="left:${x(o.z)}%"></b></div></div>`;
-            })
-            .join('');
-        }
-        function drawDigits() {
-          const xs = S.game === 'xsmn';
-          $('dig').hidden = !xs;
-          if (!xs) return;
-          const c = F.digits.counts,
-            t = E.rareTest(rows, '2y', E.yearsAgo(iso(vn()), '2y')),
-            nm = nameOf(key()),
-            real = t.z < -4;
-          $('dtx').textContent =
-            `Trong 2 năm qua, chữ số từng ra ít nhất ở mỗi vị trí của đài ${nm} ra ${pct(t.rate)} ở kỳ kế tiếp; mức đều là 10%. ` +
-            (real
-              ? 'Mức lệch này vượt xa may rủi. Chưa rõ nguyên nhân và có thể hết bất cứ lúc nào.'
-              : 'Mức này gần với quay đều, nên số ít ra trước đây không giúp đoán kỳ sau.') +
-            ' Ô xanh là ít ra, ô vàng là hay ra.';
-          $('dg').innerHTML =
-            '<em>Chữ số</em>' +
-            [...Array(10).keys()].map((d) => `<b>${d}</b>`).join('') +
-            POS.map((p, i) => {
-              const x = c[i],
-                e = x.reduce((a, b) => a + b, 0) / 10;
-              return (
-                `<em>${p}</em>` +
-                x
-                  .map((k) => {
-                    const r = (k - e) / Math.sqrt(e * 0.9),
-                      s = Math.min(100, Math.max(0, Math.abs(r) - 1.5) * 18);
-                    return `<span style="--c:var(${r > 0 ? '--butter' : '--rare'});--a:${s}%" title="${k} lần, mức đều là ${Math.round(e)}">${Math.round((100 * k) / e / 10)}</span>`;
-                  })
-                  .join('')
-              );
-            }).join('');
-          if (scan) {
-            $('sctx').textContent = `Tính trên 2 năm gần nhất, đến ${nice(scan[0][1])}. Dưới 5 điểm là bình thường.`;
-            const mx = scan[1][1];
-            const line = (r) =>
-              `<div class="sc"><button data-s="${r[0]}">${esc(ST[r[0]][0])}</button><i style="width:${(Math.max(0, r[1]) / mx) * 100}%"></i><span>${dec(Math.max(0, r[1]), 1)}</span></div>`;
-            $('sc').innerHTML = scan.slice(1, 6).map(line).join('');
-            $('sc2').innerHTML = scan.slice(6).map(line).join('');
-          }
         }
         async function drawLog() {
           const L = Object.values(logs).sort((a, b) => (a.d < b.d ? 1 : -1)),
@@ -1215,30 +1055,13 @@
                   .map(([m, s]) => `${MN[m][0]} ${s.h}/${dec(s.e, 1)}`)
                   .join('; ') +
                 '. Cần khoảng 100 kỳ trở lên mới đủ để kết luận.';
-          $('addx').textContent =
-            `Đang nhập cho ${nameOf(key())}. Kết quả mới nhất đang có: ${rows.length ? nice(rows.at(-1)[0]) : '–'}. ` +
-            (S.game === 'xsmn'
-              ? 'Dán đủ 18 giải, từ Giải Tám đến Đặc biệt hoặc ngược lại.'
-              : S.game === 'power'
-                ? 'Gõ 6 số, rồi đến số đặc biệt.'
-                : 'Gõ 6 số.');
         }
-        function parse(txt) {
-          const t = txt.match(/\d+/g) || [];
-          if (S.game === 'xsmn') {
-            const a = t[0]?.length === 6 ? t.slice().reverse() : t;
-            return a.length === 18 && a.every((v, i) => v.length === E.LENS[i]) ? a.join('') : null;
-          }
-          const n = t.map(Number),
-            want = S.game === 'power' ? 7 : 6;
-          return n.length === want && new Set(n).size === want && n.every((x) => x > 0 && x <= G[S.game].N) ? n : null;
-        }
-        async function put(col, id, val, store) {
+        async function saveForecast(id, val) {
           if (!db) return false;
           busy = true;
           try {
-            await db.doc(col + '/' + id).set(val);
-            store[id] = val;
+            await db.doc('forecasts/' + id).set(val);
+            logs[id] = val;
             return true;
           } catch {
             return false;
@@ -1262,11 +1085,9 @@
             return refresh();
           }
           if (d.s) {
-            S.station = d.s;
-            keep();
-            return refresh();
+            return setStation(d.s);
           }
-          if (!F) return;
+          if (!F && !d.del) return;
           if (b.id === 'again') {
             b.disabled = true;
             b.textContent = 'Đang hỏi…';
@@ -1304,16 +1125,6 @@
               return;
             }
             return drawLog();
-          }
-          if (b.id === 'undo') {
-            const id = key() + '_' + rows[view][0];
-            try {
-              await db.doc('results/' + id).delete();
-              delete saved[id];
-            } catch {
-              return ($('do').textContent = 'Chưa xóa được. Hãy thử lại.');
-            }
-            return refresh();
           }
           if (b.id === 'clr') {
             S.ticket = '';
@@ -1366,7 +1177,7 @@
               picks: Object.fromEntries(E.methodsOf(S.game).map((m) => [m, F[m].picks])),
             };
             b.disabled = true;
-            const ok = await put('forecasts', id, v, logs);
+            const ok = await saveForecast(id, v);
             b.disabled = false;
             $('msg').textContent = ok
               ? again
@@ -1374,31 +1185,6 @@
                 : 'Đã lưu. Trang sẽ chấm điểm khi có kết quả.'
               : 'Chưa lưu được. ' + HELP;
             return drawLog();
-          }
-          if (b.id === 'add') {
-            const k = key(),
-              day = $('rd').value,
-              v = parse($('res').value),
-              m = $('rmsg');
-            if (!day || !daysOf(k).includes(new Date(day + 'T00:00Z').getUTCDay()) || day >= next(k))
-              return (m.textContent = `Hãy chọn đúng ngày quay đã qua của ${nameOf(k)}.`);
-            if (!v)
-              return (m.textContent =
-                S.game === 'xsmn'
-                  ? 'Chưa đủ 18 giải hoặc thiếu chữ số. Hãy kiểm tra lại.'
-                  : `Hãy nhập ${S.game === 'power' ? 7 : 6} số khác nhau từ 1 đến ${G[S.game].N}.`);
-            if (rows.some((r) => r[0] === day)) return (m.textContent = 'Kỳ này đã có kết quả.');
-            const ok = await put(
-              'results',
-              k + '_' + day,
-              { k, d: day, row: S.game === 'xsmn' ? [day, v] : [day, ...v] },
-              saved,
-            );
-            m.textContent = ok ? 'Đã lưu và tính lại dự đoán.' : 'Chưa lưu được. ' + HELP;
-            if (ok) {
-              $('res').value = '';
-              refresh();
-            }
           }
         });
         $('tx').addEventListener('input', (e) => {
@@ -1413,9 +1199,7 @@
           }
         });
         $('station').addEventListener('change', (e) => {
-          S.station = e.target.value;
-          keep();
-          refresh();
+          setStation(e.target.value);
         });
         $('methods').addEventListener('change', (e) => {
           S.method = e.target.value;
@@ -1424,11 +1208,11 @@
         for (const n of document.querySelectorAll('details'))
           n.addEventListener('toggle', () => $('tick').style.setProperty('--low', $('low').offsetHeight + 'px'));
         addEventListener('resize', () => $('tick').style.setProperty('--low', $('low').offsetHeight + 'px'));
-        const VIEWS = ['ve', 'ket-qua', 'thong-ke', 'nhat-ky'];
+        const VIEWS = ['ve', 'ket-qua', 'nhat-ky'];
         function go(first) {
           const h = location.hash.slice(1),
             v = VIEWS.includes(h) ? h : first && VIEWS.includes(S.page) ? S.page : 've';
-          S.page = v;
+          S.page = document.documentElement.dataset.page = v;
           for (const x of VIEWS) $('v-' + x).hidden = x !== v;
           for (const a of $('tabs').children)
             a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
@@ -1456,8 +1240,9 @@
             now = byNext.filter((k) => next(k) === first);
           const opt = (k) => `<option value="${k}">${ST[k][0]}</option>`;
           const later = byNext.filter((k) => !now.includes(k));
-          $('station').innerHTML =
-            `<optgroup label="${first === iso(vn()) ? 'Quay hôm nay' : 'Quay ' + nice(first)}">${now.map(opt).join('')}</optgroup><optgroup label="Các ngày sau">${later.map(opt).join('')}</optgroup>`;
+          $('ptitle').textContent = first === iso(vn()) ? 'Hôm nay quay, chọn đài' : nice(first) + ' quay, chọn đài';
+          $('today').innerHTML = now.map((k) => `<button data-s="${k}">${ST[k][0]}</button>`).join('');
+          $('station').innerHTML = '<option value="">Đài khác…</option>' + later.map(opt).join('');
           try {
             const [g] = JSON.parse(localStorage.getItem('veso') || '[]');
             if (GN[g]) {
@@ -1465,19 +1250,10 @@
               if (g !== 'xsmn') S.method = 'hot';
             }
           } catch {}
-          S.station = now[0];
           go(true);
-          $('rd').value = iso(vn());
           $('src').textContent =
             'Kết quả tổng hợp và đối chiếu từ minhngoc.net.vn, xoso.com.vn, vietlott.vn và ketquadientoan.com qua các kho dữ liệu công khai trên GitHub. Hãy đối chiếu với kết quả chính thức trước khi đi lĩnh thưởng. Hạn lưu dự đoán: trước 16:00 với miền Nam, trước 17:30 với Vietlott (giờ Việt Nam).';
           refresh();
-          fetch('data/scan.json', { cache: 'no-cache' })
-            .then((r) => r.json())
-            .then((j) => {
-              scan = j;
-              if (F) drawDigits();
-            })
-            .catch(() => {});
         }
         start();
         // Nhật ký lưu ngay trong trình duyệt của máy đang dùng.
@@ -1508,17 +1284,12 @@
         (async () => {
           try {
             db = localDb();
-            for (const [c, s] of [
-              ['forecasts', logs],
-              ['results', saved],
-            ]) {
-              const q = await db.collection(c).get();
-              for (const d of q.docs) {
-                const v = d.data();
-                if (v && (ST[v.k] || G[v.k]) && v.k !== 'xsmn') s[d.id] = v;
-              }
+            const q = await db.collection('forecasts').get();
+            for (const d of q.docs) {
+              const v = d.data();
+              if (v && (ST[v.k] || G[v.k]) && v.k !== 'xsmn') logs[d.id] = v;
             }
-            if (F) refresh();
+            refresh();
           } catch {}
         })();
       }
