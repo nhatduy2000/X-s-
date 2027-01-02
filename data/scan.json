@@ -1,11 +1,11 @@
 [
-["asof","2027-01-01"],
+["asof","2027-01-02"],
 ["ben-tre",21.7],
-["binh-phuoc",3.1],
+["binh-phuoc",3.4],
 ["binh-thuan",3],
 ["ca-mau",3],
-["hau-giang",2.8],
-["long-an",2.5],
+["long-an",2.6],
+["hau-giang",2.5],
 ["vinh-long",2.4],
 ["soc-trang",2.1],
 ["kien-giang",1.6],
@@ -17,8 +17,8 @@
 ["binh-duong",0.9],
 ["tay-ninh",0.6],
 ["vung-tau",0.6],
+["tp-hcm",0.3],
 ["da-lat",0.2],
 ["tien-giang",0.2],
-["dong-nai",0.1],
-["tp-hcm",-0.2]
+["dong-nai",0.1]
 ]
